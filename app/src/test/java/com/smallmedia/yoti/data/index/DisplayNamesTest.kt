@@ -21,6 +21,19 @@ class DisplayNamesTest {
     }
 
     @Test
+    fun nowPlayingShowsTheSongName() {
+        val song = DisplayNames.pretty("Hoor Wind Waait Door de Bomen.mp3")
+        assertEquals("Hoor Wind Waait Door de Bomen", DisplayNames.nowPlaying(song, "Sinterklaas Liedjes"))
+    }
+
+    @Test
+    fun nowPlayingFallsBackToFolderForNumbersOrNothing() {
+        assertEquals("Nijntje Verhaaltjes", DisplayNames.nowPlaying("01", "Nijntje Verhaaltjes"))
+        assertEquals("Nijntje Verhaaltjes", DisplayNames.nowPlaying(null, "Nijntje Verhaaltjes"))
+        assertEquals("Nijntje Verhaaltjes", DisplayNames.nowPlaying("  ", "Nijntje Verhaaltjes"))
+    }
+
+    @Test
     fun extensionIsLowercase() {
         assertEquals("jpg", DisplayNames.extension("KOE.JPG"))
         assertEquals("", DisplayNames.extension(".hidden"))

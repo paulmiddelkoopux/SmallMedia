@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.smallmedia.yoti.data.index.DisplayNames
 import com.smallmedia.yoti.playback.PlayerUiState
 import com.smallmedia.yoti.ui.components.PulsingGlow
 import com.smallmedia.yoti.ui.components.ToddlerButton
@@ -123,17 +124,20 @@ private fun AudioTop(screen: ChildScreen.Audio, player: PlayerUiState, dimmed: B
             }
         }
         Spacer(Modifier.height(20.dp))
+        val folderTitle = screen.folder.title
+        val title = DisplayNames.nowPlaying(player.trackTitle.takeIf { player.count > 0 }, folderTitle)
         Text(
-            text = screen.folder.title,
+            text = title,
             style = MaterialTheme.typography.headlineMedium,
             color = palette.text,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (player.count > 1) {
+        val subtitle = subtitleLine(folderTitle, title, player.index, player.count)
+        if (subtitle.isNotEmpty()) {
             Text(
-                text = "${player.index + 1} / ${player.count}",
+                text = subtitle,
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.textSoft,
             )
@@ -177,8 +181,10 @@ private fun PhotoTop(screen: ChildScreen.Photos) {
             modifier = Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(24.dp)),
         )
         Spacer(Modifier.height(12.dp))
+        val folderTitle = screen.folder.title
+        val title = DisplayNames.nowPlaying(photo.caption ?: photo.displayName, folderTitle)
         Text(
-            text = photo.caption ?: photo.displayName,
+            text = title,
             style = MaterialTheme.typography.headlineMedium,
             color = palette.text,
             textAlign = TextAlign.Center,
@@ -186,12 +192,19 @@ private fun PhotoTop(screen: ChildScreen.Photos) {
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = "${screen.index + 1} / ${screen.photos.size}",
+            text = subtitleLine(folderTitle, title, screen.index, screen.photos.size),
             style = MaterialTheme.typography.titleMedium,
             color = palette.textSoft,
         )
     }
 }
+
+/** Secondary line under the song or photo name: the folder name, then "3 / 12". */
+private fun subtitleLine(folderTitle: String, title: String, index: Int, count: Int): String =
+    listOfNotNull(
+        folderTitle.takeIf { it != title },
+        "${index + 1} / $count".takeIf { count > 1 },
+    ).joinToString("  ·  ")
 
 @Composable
 private fun PhotoControls(enabled: Boolean, actions: ChildActions) {
