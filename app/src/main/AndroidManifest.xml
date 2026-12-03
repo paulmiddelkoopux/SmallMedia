@@ -36,6 +36,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!--
+                Tapping a card while Yoti is closed or in the background opens Yoti instead
+                of Android's "New tag collected" screen. Blank and empty cards have no NDEF
+                message, so Android falls through to TECH_DISCOVERED, which we claim for
+                NFC-A and NFC-V tags. TAG_DISCOVERED is the last-resort fallback.
+            -->
+            <intent-filter>
+                <action android:name="android.nfc.action.TECH_DISCOVERED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.action.TECH_DISCOVERED"
+                android:resource="@xml/nfc_tech_filter" />
+            <intent-filter>
+                <action android:name="android.nfc.action.TAG_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <service

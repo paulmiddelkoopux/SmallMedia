@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tag types that launch Yoti when a card is tapped while the app is closed or in the
+    background. Each tech-list is a separate match (OR), so any NFC-A card (NTAG213/215)
+    or NFC-V sticker (ICODE) starts the app, formatted or blank.
+-->
+<resources>
+    <tech-list>
+        <tech>android.nfc.tech.NfcA</tech>
+    </tech-list>
+    <tech-list>
+        <tech>android.nfc.tech.NfcV</tech>
+    </tech-list>
+</resources>
