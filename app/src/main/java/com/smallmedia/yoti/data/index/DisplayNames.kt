@@ -12,6 +12,15 @@ object DisplayNames {
         return cleaned.ifEmpty { base }
     }
 
+    /**
+     * Title for the audio screen: the playing track's cleaned name, or [folderTitle] when
+     * there is no track yet or the name is only a number ("01.mp3" cleans to "01").
+     */
+    fun nowPlaying(trackTitle: String?, folderTitle: String): String {
+        val track = trackTitle?.trim().orEmpty()
+        return if (track.isEmpty() || track.all { it.isDigit() }) folderTitle else track
+    }
+
     fun baseName(name: String): String {
         val dot = name.lastIndexOf('.')
         return if (dot > 0) name.substring(0, dot) else name

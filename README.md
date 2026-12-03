@@ -39,6 +39,9 @@ Every push and pull request is built and tested on GitHub Actions. The debug APK
 - `cover.jpg` or `folder.jpg` is cover art, never a photo.
 - Hidden files, `Thumbs.db` and `desktop.ini` are skipped; subfolders are ignored.
 - Names are cleaned for display: `01_Mama.jpg` shows as "Mama".
+- In an audio folder the screen shows the name of the song that is playing, and changes with each track: `03_Hoor Wind Waait Door de Bomen.mp3` shows as "Hoor Wind Waait Door de Bomen".
+- In a photo album the screen shows the photo's caption, or its cleaned name when it has none.
+- Under that name, in smaller softer text, the screen shows the folder name and the position ("Sinterklaas Liedjes · 3 / 12"). When a file name is only a number (`01.mp3`, `02.jpg`), the folder name becomes the main title instead.
 
 ## Privacy and safety
 
