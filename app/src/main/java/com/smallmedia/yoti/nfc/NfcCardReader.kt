@@ -1,8 +1,10 @@
 package com.smallmedia.yoti.nfc
 
 import android.app.Activity
+import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.os.Build
 import android.os.Bundle
 
 enum class NfcStatus { UNAVAILABLE, DISABLED, READY }
@@ -47,6 +49,27 @@ class NfcCardReader(
             NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK or
             NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS
         private const val PRESENCE_CHECK_MS = 250
+
+        private val CARD_ACTIONS = setOf(
+            NfcAdapter.ACTION_TECH_DISCOVERED,
+            NfcAdapter.ACTION_TAG_DISCOVERED,
+            NfcAdapter.ACTION_NDEF_DISCOVERED,
+        )
+
+        /** The card UID from an intent Android sent because a card was tapped, or null. */
+        fun uidFromIntent(intent: Intent?): String? {
+            if (intent == null || intent.action !in CARD_ACTIONS) return null
+            val id = intent.getByteArrayExtra(NfcAdapter.EXTRA_ID) ?: intent.tagExtra()?.id
+            return id?.takeIf { it.isNotEmpty() }?.toHex()
+        }
+
+        private fun Intent.tagExtra(): Tag? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                getParcelableExtra(NfcAdapter.EXTRA_TAG)
+            }
 
         fun ByteArray.toHex(): String = joinToString("") { "%02X".format(it.toInt() and 0xFF) }
     }

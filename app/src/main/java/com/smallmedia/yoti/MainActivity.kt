@@ -55,6 +55,10 @@ class MainActivity : ComponentActivity() {
         val container = (application as YotiApp).container
         reader = NfcCardReader(this) { uid -> container.cardEvents.onCardSeen(uid) }
 
+        // A card tap that launched the app (it was closed). Skip on recreation, or the
+        // same tap would be handled twice.
+        if (savedInstanceState == null) handleNfcIntent(intent)
+
         // Lock task does not block Back; in Child Mode it does nothing.
         onBackPressedDispatcher.addCallback(
             this,
@@ -83,6 +87,18 @@ class MainActivity : ComponentActivity() {
                 YotiRoot(viewModel, onChooseRoot = { pickMediaRoot.launch(null) })
             }
         }
+    }
+
+    /** A card tap while the app was in the background brings this (singleTask) activity forward. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNfcIntent(intent)
+    }
+
+    private fun handleNfcIntent(intent: Intent?) {
+        val uid = NfcCardReader.uidFromIntent(intent) ?: return
+        (application as YotiApp).container.cardEvents.onCardSeen(uid)
     }
 
     override fun onResume() {
